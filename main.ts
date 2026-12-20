@@ -11,5 +11,12 @@ const LINE =
 if (LINE.length < 1 || LINE.length > 180) {
   throw new Error(`entry must be 1-180 chars, got ${LINE.length}`);
 }
+// Gate also requires exactly one sentence: reject a second sentence-ender
+// (a period/question/exclamation followed by a space and a capital is a
+// new sentence; the abbreviation-free line above has exactly one).
+const sentenceEnders = (LINE.match(/[.!?](?=\s|$)/g) || []).length;
+if (sentenceEnders !== 1) {
+  throw new Error(`entry must be one sentence, got ${sentenceEnders} sentence-enders`);
+}
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", LINE, "utf8");
